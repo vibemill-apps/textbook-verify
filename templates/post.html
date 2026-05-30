@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Post a Textbook{% endblock %}
+{% block content %}
+    <h1>Post a Textbook</h1>
+    <form method="POST" enctype="multipart/form-data">
+        <div>
+            <label>Title *</label>
+            <input type="text" name="title" required>
+        </div>
+        <div>
+            <label>Description *</label>
+            <textarea name="description" required></textarea>
+        </div>
+        <div>
+            <label>Price *</label>
+            <input type="number" step="0.01" name="price" required>
+        </div>
+        <div>
+            <label>Category</label>
+            <input type="text" name="category" placeholder="e.g., Math, Science">
+        </div>
+        <div>
+            <label>ISBN</label>
+            <input type="text" name="isbn" placeholder="Optional">
+        </div>
+        <div>
+            <label>Condition</label>
+            <select name="condition">
+                <option value="New">New</option>
+                <option value="Like New">Like New</option>
+                <option value="Good">Good</option>
+                <option value="Acceptable">Acceptable</option>
+                <option value="Poor">Poor</option>
+            </select>
+        </div>
+        <div>
+            <label>Barcode Image *</label>
+            <input type="file" name="image_barcode" accept="image/*" required>
+        </div>
+        <div>
+            <label>Spine Image *</label>
+            <input type="file" name="image_spine" accept="image/*" required>
+        </div>
+        <button type="submit">Post Listing</button>
+    </form>
+{% endblock %}
