@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }} - Details{% endblock %}
+{% block content %}
+    <div class="detail">
+        <div class="images">
+            <div>
+                <h3>Barcode</h3>
+                <img src="{{ url_for('static', filename='uploads/' + item.image_barcode) }}" alt="Barcode">
+            </div>
+            <div>
+                <h3>Spine</h3>
+                <img src="{{ url_for('static', filename='uploads/' + item.image_spine) }}" alt="Spine">
+            </div>
+        </div>
+        <h2>{{ item.title }}</h2>
+        <p>{{ item.description }}</p>
+        <p><strong>Price:</strong> ${{ "%.2f"|format(item.price) }}</p>
+        <p><strong>Condition:</strong> {{ item.condition or 'N/A' }}</p>
+        <p><strong>ISBN:</strong> {{ item.isbn or 'N/A' }}</p>
+        <p><strong>Category:</strong> {{ item.category or 'N/A' }}</p>
+        <p><strong>Listed:</strong> {{ item.created_at.strftime('%Y-%m-%d') }}</p>
+        <p><strong>Seller:</strong> {{ item.seller.username }} (Reputation: {{ "%.1f"|format(seller_avg) }}/5)</p>
+        <p><strong>Interested:</strong> {{ item.interest_count }} people</p>
+        {% if item.sold %}
+            <p class="sold-badge">SOLD</p>
+        {% else %}
+            {% if current_user.is_authenticated and current_user.id != item.seller_id %}
+                <form action="{{ url_for('interest', id=item.id) }}" method="POST" style="display:inline;">
+                    <button type="submit" {% if already_interested %}disabled{% endif %}>
+                        {% if already_interested %}Interested ✓{% else %}I'm Interested{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+            {% if current_user.is_authenticated %}
+                <form action="{{ url_for('flag', id=item.id) }}" method="POST" style="display:inline;">
+                    <button type="submit" class="flag-btn">Flag as Suspicious</button>
+                </form>
+            {% endif %}
+        {% endif %}
+        {% if current_user.is_authenticated and current_user.id == item.seller_id and not item.sold %}
+            <form action="{{ url_for('mark_sold', id=item.id) }}" method="POST" style="display:inline;">
+                <button type="submit">Mark as Sold</button>
+            </form>
+        {% endif %}
+        <hr>
+        <h3>Reviews for {{ item.seller.username }}</h3>
+        {% if reviews %}
+            <ul>
+                {% for review in reviews %}
+                    <li><strong>{{ review.reviewer.username }}</strong> rated {{ review.rating }}/5: "{{ review.comment }}"</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No reviews yet.</p>
+        {% endif %}
+        {% if current_user.is_authenticated and current_user.id != item.seller_id and item.sold %}
+            <form action="{{ url_for('review', seller_id=item.seller_id, item_id=item.id) }}" method="POST">
+                <label>Rating (1-5):</label>
+                <select name="rating">
+                    {% for i in range(1,6) %}
+                        <option value="{{ i }}">{{ i }}</option>
+                    {% endfor %}
+                </select>
+                <textarea name="comment" placeholder="Optional comment"></textarea>
+                <button type="submit">Submit Review</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}
