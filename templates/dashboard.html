@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+    <h1>Your Dashboard</h1>
+    <p><strong>Username:</strong> {{ current_user.username }}</p>
+    <p><strong>Reputation:</strong> {{ "%.1f"|format(avg_rating) }}/5 (based on {{ reviews|length }} reviews)</p>
+    <h2>Your Listings</h2>
+    <ul>
+        {% for item in listings %}
+            <li>
+                <a href="{{ url_for('detail', id=item.id) }}">{{ item.title }}</a>
+                - ${{ "%.2f"|format(item.price) }}
+                {% if item.sold %}(Sold){% endif %}
+            </li>
+        {% else %}
+            <li>No listings yet. <a href="{{ url_for('post') }}">Post one!</a></li>
+        {% endfor %}
+    </ul>
+{% endblock %}
+<!-- idk -->
